@@ -40,8 +40,6 @@ function render({ includeJournal = false } = {}) {
 
 function initializeTabs() {
     const buttons = document.querySelectorAll("[data-tab]");
-    const sections = ["home", "sos", "journal"];
-
     for (const button of buttons) {
         button.addEventListener("click", () => {
             const selectedTab = button.dataset.tab;
@@ -50,9 +48,10 @@ function initializeTabs() {
                 tabButton.classList.toggle("active", isActive);
                 tabButton.setAttribute("aria-selected", String(isActive));
             }
-            for (const sectionId of sections) {
-                document.getElementById(sectionId)?.classList.toggle("hidden", sectionId !== selectedTab);
+            for (const section of document.querySelectorAll("main > section[role='tabpanel']")) {
+                section.classList.toggle("hidden", section.id !== selectedTab);
             }
+            window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
 }
