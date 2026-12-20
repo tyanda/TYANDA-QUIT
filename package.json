@@ -1,0 +1,9 @@
+{
+  "name": "tyanda-quit",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/storage.js && node --check js/timer.js && node --check js/progress.js && node --check js/journal.js && node --check js/backup.js && node --check js/sos.js && node --check sw.js"
+  }
+}
