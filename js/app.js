@@ -1,6 +1,6 @@
 import { loadData, saveData } from "./storage.js";
 import { renderTimer } from "./timer.js";
-import { renderProgress } from "./progress.js";
+import { renderProgress, renderRecoveryTimeline } from "./progress.js";
 import { renderJournal, initializeJournal } from "./journal.js";
 import { initializeBackup } from "./backup.js";
 import { initializeSos } from "./sos.js";
@@ -104,6 +104,7 @@ function registerServiceWorker() {
 
 function initializeApp() {
     syncSettingsForm();
+    renderRecoveryTimeline();
     initializeTabs();
     initializeSettings();
 
