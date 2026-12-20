@@ -39,19 +39,43 @@ function render({ includeJournal = false } = {}) {
 }
 
 function initializeTabs() {
-    const buttons = document.querySelectorAll("[data-tab]");
+    const buttons = [...document.querySelectorAll("[data-tab]")];
+    const panels = [...document.querySelectorAll("main > section[role='tabpanel']")];
+
+    function activateTab(button, { focus = false } = {}) {
+        const selectedTab = button.dataset.tab;
+
+        for (const tabButton of buttons) {
+            const isActive = tabButton === button;
+            tabButton.classList.toggle("active", isActive);
+            tabButton.setAttribute("aria-selected", String(isActive));
+            tabButton.tabIndex = isActive ? 0 : -1;
+        }
+
+        for (const panel of panels) {
+            panel.classList.toggle("hidden", panel.id !== selectedTab);
+        }
+
+        if (focus) button.focus();
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+
     for (const button of buttons) {
-        button.addEventListener("click", () => {
-            const selectedTab = button.dataset.tab;
-            for (const tabButton of buttons) {
-                const isActive = tabButton === button;
-                tabButton.classList.toggle("active", isActive);
-                tabButton.setAttribute("aria-selected", String(isActive));
-            }
-            for (const section of document.querySelectorAll("main > section[role='tabpanel']")) {
-                section.classList.toggle("hidden", section.id !== selectedTab);
-            }
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        button.addEventListener("click", () => activateTab(button));
+
+        button.addEventListener("keydown", event => {
+            const currentIndex = buttons.indexOf(button);
+            let nextIndex = currentIndex;
+
+            if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % buttons.length;
+            else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = buttons.length - 1;
+            else return;
+
+            event.preventDefault();
+            activateTab(buttons[nextIndex], { focus: true });
         });
     }
 }
