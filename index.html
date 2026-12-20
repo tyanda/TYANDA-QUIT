@@ -22,7 +22,7 @@
     </header>
 
     <main>
-        <section id="home" role="tabpanel" aria-label="Обзор">
+        <section id="home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
             <div class="welcome">
                 <div class="eyebrow">Каждый час имеет значение</div>
                 <h1>Твой путь к свободе.</h1>
@@ -67,7 +67,7 @@
             </details>
         </section>
 
-        <section id="sos" class="hidden" role="tabpanel" aria-label="Помощь при тяге">
+        <section id="sos" class="hidden" role="tabpanel" aria-labelledby="tab-sos" tabindex="0">
             <div class="page-heading">
                 <div class="eyebrow">Когда становится непросто</div>
                 <h1>Переживи эту волну.</h1>
@@ -86,7 +86,7 @@
             </div>
         </section>
 
-        <section id="journal" class="hidden" role="tabpanel" aria-label="Журнал тяги">
+        <section id="journal" class="hidden" role="tabpanel" aria-labelledby="tab-journal" tabindex="0">
             <div class="page-heading">
                 <div class="eyebrow">Замечай, что влияет на тебя</div>
                 <h1>Журнал тяги.</h1>
@@ -114,7 +114,7 @@
             </div>
         </section>
 
-        <section id="settings" class="hidden" role="tabpanel" aria-label="Настройки">
+        <section id="settings" class="hidden" role="tabpanel" aria-labelledby="tab-settings" tabindex="0">
             <div class="page-heading">
                 <div class="eyebrow">Твои данные</div>
                 <h1>Настройки.</h1>
@@ -150,10 +150,10 @@
     </main>
 
     <nav class="tabs" role="tablist" aria-label="Основные разделы">
-        <button class="active" type="button" data-tab="home" role="tab" aria-selected="true"><span aria-hidden="true">◉</span>Обзор</button>
-        <button type="button" data-tab="sos" role="tab" aria-selected="false"><span aria-hidden="true">♡</span>SOS</button>
-        <button type="button" data-tab="journal" role="tab" aria-selected="false"><span aria-hidden="true">▤</span>Журнал</button>
-        <button type="button" data-tab="settings" role="tab" aria-selected="false"><span aria-hidden="true">⚙</span>Настройки</button>
+        <button class="active" type="button" id="tab-home" data-tab="home" role="tab" aria-controls="home" aria-selected="true" tabindex="0"><span aria-hidden="true">◉</span>Обзор</button>
+        <button type="button" id="tab-sos" data-tab="sos" role="tab" aria-controls="sos" aria-selected="false" tabindex="-1"><span aria-hidden="true">♡</span>SOS</button>
+        <button type="button" id="tab-journal" data-tab="journal" role="tab" aria-controls="journal" aria-selected="false" tabindex="-1"><span aria-hidden="true">▤</span>Журнал</button>
+        <button type="button" id="tab-settings" data-tab="settings" role="tab" aria-controls="settings" aria-selected="false" tabindex="-1"><span aria-hidden="true">⚙</span>Настройки</button>
     </nav>
 
     <footer>TYANDA QUIT · Твой путь, твой темп.</footer>
