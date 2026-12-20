@@ -22,89 +22,64 @@
     </header>
 
     <main>
-        <div class="eyebrow">Каждый час имеет значение</div>
-        <h1>Свобода начинается<br>с одного решения.</h1>
-        <p class="sub">Без осуждения. Просто двигайся дальше.</p>
-
-        <section class="card hero" aria-label="Твой прогресс">
-            <div class="sw" aria-hidden="true">🦢</div>
-            <div class="eyebrow">Время без сигарет</div>
-            <div class="timer" id="timer" aria-live="off">0д 00:00:00</div>
-            <div class="timer-label" id="since">С момента последней сигареты</div>
-
-            <div class="stats">
-                <div class="stat">
-                    <strong id="saved">€0,00</strong>
-                    <small>Сэкономлено</small>
-                </div>
-                <div class="stat">
-                    <strong id="avoided">0</strong>
-                    <small>Не выкурено</small>
-                </div>
-            </div>
-        </section>
-
-        <nav class="tabs" role="tablist" aria-label="Разделы приложения">
-            <button class="active" type="button" data-tab="home" role="tab" aria-selected="true">Прогресс</button>
-            <button type="button" data-tab="sos" role="tab" aria-selected="false">SOS тяга</button>
-            <button type="button" data-tab="journal" role="tab" aria-selected="false">Журнал</button>
-        </nav>
-
-        <section id="home" role="tabpanel" aria-label="Прогресс">
-            <div class="card">
-                <h2>Твои достижения</h2>
-                <div id="milestones"></div>
+        <section id="home" role="tabpanel" aria-label="Обзор">
+            <div class="welcome">
+                <div class="eyebrow">Каждый час имеет значение</div>
+                <h1>Твой путь к свободе.</h1>
             </div>
 
-            <div class="card">
-                <h2>Настроить отсчёт</h2>
-
-                <label for="last">Дата и время последней сигареты</label>
-                <input id="last" type="datetime-local">
-
-                <div class="row">
+            <section class="card hero" aria-label="Твой прогресс">
+                <div class="hero-top">
+                    <div class="sw" aria-hidden="true">🦢</div>
                     <div>
-                        <label for="perDay">Сигарет в день</label>
-                        <input id="perDay" type="number" min="1" max="80" step="1" inputmode="numeric" value="15">
-                    </div>
-                    <div>
-                        <label for="perPack">Сигарет в пачке</label>
-                        <input id="perPack" type="number" min="1" max="50" step="1" inputmode="numeric" value="20">
+                        <div class="eyebrow">Время без сигарет</div>
+                        <div class="timer" id="timer" aria-live="off">0д 00:00:00</div>
+                        <div class="timer-label" id="since">С момента последней сигареты</div>
                     </div>
                 </div>
-
-                <label for="price">Цена пачки (€)</label>
-                <input id="price" type="number" min="0" max="10000" step="0.01" inputmode="decimal" value="10">
-
-                <button id="save" class="full-width" type="button">Сохранить настройки</button>
-
-                <div class="backup-actions">
-                    <button class="secondary" id="exportData" type="button">Экспортировать данные</button>
-                    <button class="secondary" id="importDataBtn" type="button">Импортировать копию</button>
+                <div class="stats">
+                    <div class="stat">
+                        <strong id="saved">€0,00</strong>
+                        <small>Сэкономлено</small>
+                    </div>
+                    <div class="stat">
+                        <strong id="avoided">0</strong>
+                        <small>Не выкурено</small>
+                    </div>
                 </div>
-                <input id="importData" type="file" accept="application/json,.json" hidden>
-                <p class="muted helper-text">Резервная копия сохраняет дату отказа, настройки и журнал. Храни файл отдельно от телефона.</p>
-            </div>
+            </section>
 
-            <div class="card">
-                <h2>Восстановление организма</h2>
+            <section class="card milestone-card">
+                <div class="section-heading">
+                    <h2>Твои достижения</h2>
+                    <span class="muted">Шаг за шагом</span>
+                </div>
+                <div id="milestones" class="milestones-grid"></div>
+            </section>
+
+            <details class="card recovery-card">
+                <summary>Как восстанавливается организм</summary>
                 <div id="recoveryTimeline"></div>
                 <p class="muted helper-text">
                     Сроки ориентировочные и индивидуальны. Это общая информация, а не прогноз для конкретного человека.
                     Приложение не заменяет медицинскую помощь.
                 </p>
-            </div>
+            </details>
         </section>
 
         <section id="sos" class="hidden" role="tabpanel" aria-label="Помощь при тяге">
+            <div class="page-heading">
+                <div class="eyebrow">Когда становится непросто</div>
+                <h1>Переживи эту волну.</h1>
+            </div>
             <div class="card sos-card">
-                <div class="eyebrow">Не нужно решать навсегда. Сосредоточься на ближайших трёх минутах.</div>
+                <div class="eyebrow">Три минуты только для себя</div>
                 <h2 class="sos-title">Пауза. Дыши.</h2>
                 <div class="breath" aria-hidden="true">
                     <span id="breathText">Медленный вдох</span>
                 </div>
                 <div class="timer" id="sosTimer">03:00</div>
-                <p class="muted">Сделай спокойный вдох и мягкий выдох. Не форсируй дыхание и остановись, если почувствуешь дискомфорт.</p>
+                <p class="muted">Спокойный вдох и мягкий выдох. Не форсируй дыхание и остановись, если почувствуешь дискомфорт.</p>
                 <button id="startSos" class="full-width" type="button">Начать 3 минуты</button>
                 <button class="secondary full-width ground-button" id="ground" type="button">Упражнение заземления</button>
                 <p id="groundText" class="muted helper-text" aria-live="polite"></p>
@@ -112,9 +87,12 @@
         </section>
 
         <section id="journal" class="hidden" role="tabpanel" aria-label="Журнал тяги">
+            <div class="page-heading">
+                <div class="eyebrow">Замечай, что влияет на тебя</div>
+                <h1>Журнал тяги.</h1>
+            </div>
             <div class="card">
                 <h2>Что вызвало тягу?</h2>
-
                 <label for="trigger">Триггер</label>
                 <select id="trigger">
                     <option>Стресс</option>
@@ -126,19 +104,57 @@
                     <option>Алкоголь</option>
                     <option>Другое</option>
                 </select>
-
                 <label for="intensity">Сила тяги: <span id="intensityValue">5</span>/10</label>
                 <input id="intensity" type="range" min="1" max="10" value="5">
-
                 <button id="addLog" class="full-width" type="button">Записать эпизод</button>
             </div>
-
             <div class="card">
                 <h2>История</h2>
                 <div id="logs" class="muted" aria-live="polite">Пока записей нет.</div>
             </div>
         </section>
+
+        <section id="settings" class="hidden" role="tabpanel" aria-label="Настройки">
+            <div class="page-heading">
+                <div class="eyebrow">Твои данные</div>
+                <h1>Настройки.</h1>
+            </div>
+            <div class="card">
+                <h2>Настроить отсчёт</h2>
+                <label for="last">Дата и время последней сигареты</label>
+                <input id="last" type="datetime-local">
+                <div class="row">
+                    <div>
+                        <label for="perDay">Сигарет в день</label>
+                        <input id="perDay" type="number" min="1" max="80" step="1" inputmode="numeric" value="15">
+                    </div>
+                    <div>
+                        <label for="perPack">Сигарет в пачке</label>
+                        <input id="perPack" type="number" min="1" max="50" step="1" inputmode="numeric" value="20">
+                    </div>
+                </div>
+                <label for="price">Цена пачки (€)</label>
+                <input id="price" type="number" min="0" max="10000" step="0.01" inputmode="decimal" value="10">
+                <button id="save" class="full-width" type="button">Сохранить настройки</button>
+            </div>
+            <div class="card">
+                <h2>Резервная копия</h2>
+                <div class="backup-actions">
+                    <button class="secondary" id="exportData" type="button">Экспортировать</button>
+                    <button class="secondary" id="importDataBtn" type="button">Импортировать</button>
+                </div>
+                <input id="importData" type="file" accept="application/json,.json" hidden>
+                <p class="muted helper-text">Копия сохраняет дату отказа, настройки и журнал. Храни файл отдельно от телефона.</p>
+            </div>
+        </section>
     </main>
+
+    <nav class="tabs" role="tablist" aria-label="Основные разделы">
+        <button class="active" type="button" data-tab="home" role="tab" aria-selected="true"><span aria-hidden="true">◉</span>Обзор</button>
+        <button type="button" data-tab="sos" role="tab" aria-selected="false"><span aria-hidden="true">♡</span>SOS</button>
+        <button type="button" data-tab="journal" role="tab" aria-selected="false"><span aria-hidden="true">▤</span>Журнал</button>
+        <button type="button" data-tab="settings" role="tab" aria-selected="false"><span aria-hidden="true">⚙</span>Настройки</button>
+    </nav>
 
     <footer>TYANDA QUIT · Твой путь, твой темп.</footer>
     <script type="module" src="./js/app.js"></script>
