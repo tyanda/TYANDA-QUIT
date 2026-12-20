@@ -39,6 +39,9 @@ footer{text-align:center;color:#6f8c8a;font-size:11px;padding:18px 8px}
 <div class="row"><div><label>Сигарет в день</label><input id="perDay" type="number" min="1" max="80" value="15"></div><div><label>Сигарет в пачке</label><input id="perPack" type="number" min="1" max="50" value="20"></div></div>
 <label>Цена пачки (€)</label><input id="price" type="number" min="0" step=".01" value="10">
 <button id="save" style="width:100%">Сохранить настройки</button>
+<div class="row" style="margin-top:10px"><button class="secondary" id="exportData" type="button">Экспортировать данные</button><button class="secondary" id="importDataBtn" type="button">Импортировать копию</button></div>
+<input id="importData" type="file" accept="application/json,.json" hidden>
+<p class="muted" style="font-size:11px;margin:8px 0 0">Резервная копия сохраняет дату отказа, настройки и журнал. Храни файл отдельно от телефона.</p>
 </div>
 <div class="card"><h2>Восстановление организма</h2><div class="milestone"><span>Через 20 минут</span><span class="muted">Пульс и давление начинают снижаться</span></div><div class="milestone"><span>Через 12 часов</span><span class="muted">Уровень угарного газа снижается</span></div><div class="milestone"><span>Через 2–12 недель</span><span class="muted">Улучшается кровообращение</span></div><p class="muted" style="font-size:11px">Сроки ориентировочные и индивидуальны. Приложение не заменяет медицинскую помощь.</p></div>
 </section>
@@ -49,13 +52,19 @@ footer{text-align:center;color:#6f8c8a;font-size:11px;padding:18px 8px}
 <script>
 const $=id=>document.getElementById(id);
 const defaults={last:new Date().toISOString(),perDay:15,perPack:20,price:10,logs:[]};
-let data={...defaults,...JSON.parse(localStorage.getItem('tyandaQuit')||'{}')};
+let data;
+try { data={...defaults,...JSON.parse(localStorage.getItem('tyandaQuit')||'{}')}; }
+catch { data={...defaults}; }
+if(!Array.isArray(data.logs)) data.logs=[];
 function persist(){localStorage.setItem('tyandaQuit',JSON.stringify(data))}
 function localInput(d){const x=new Date(d);return new Date(x-x.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 $('last').value=localInput(data.last);$('perDay').value=data.perDay;$('perPack').value=data.perPack;$('price').value=data.price;
 function render(){const ms=Math.max(0,Date.now()-new Date(data.last).getTime()),sec=Math.floor(ms/1000),days=ms/86400000,hrs=Math.floor(sec/3600),mins=Math.floor(sec%3600/60),s=sec%60;$('timer').textContent=Math.floor(hrs/24)+'д '+String(hrs%24).padStart(2,'0')+':'+String(mins).padStart(2,'0')+':'+String(s).padStart(2,'0');$('since').textContent='С момента последней сигареты';$('saved').textContent='€'+(days*data.perDay/data.perPack*data.price).toFixed(2);$('avoided').textContent=Math.floor(days*data.perDay);const marks=[['20 минут',1200],['1 день',86400],['3 дня',259200],['7 дней',604800],['30 дней',2592000],['90 дней',7776000],['1 год',31536000]];$('milestones').innerHTML=marks.map(([n,t])=>'<div class="milestone"><span>'+n+'</span><span class="'+(sec>=t?'done':'muted')+'">'+(sec>=t?'Достигнуто':'Впереди')+'</span></div>').join('');renderLogs()}
 function renderLogs(){$('logs').innerHTML=data.logs.length?data.logs.slice().reverse().map(x=>'<div class="logitem"><span>'+x.trigger+' · '+x.level+'/10</span><span class="muted">'+x.date+'</span></div>').join(''):'Пока записей нет.'}
-$('save').onclick=()=>{data.last=new Date($('last').value).toISOString();data.perDay=Math.max(1,+$('perDay').value||15);data.perPack=Math.max(1,+$('perPack').value||20);data.price=Math.max(0,+$('price').value||0);persist();render();alert('Настройки сохранены')};
+$('save').onclick=()=>{const chosen=$('last').value;if(!chosen){alert('Укажи дату и время последней сигареты.');return}const stamp=new Date(chosen);if(Number.isNaN(stamp.getTime())||stamp.getTime()>Date.now()){alert('Дата последней сигареты не может быть в будущем.');return}data.last=stamp.toISOString();data.perDay=Math.min(80,Math.max(1,+$('perDay').value||15));data.perPack=Math.min(50,Math.max(1,+$('perPack').value||20));data.price=Math.max(0,+$('price').value||0);persist();render();alert('Настройки сохранены')};
+$('exportData').onclick=()=>{const payload={app:'TYANDA QUIT',version:1,exportedAt:new Date().toISOString(),data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tyanda-quit-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)};
+$('importDataBtn').onclick=()=>$('importData').click();
+$('importData').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());const incoming=payload.data;if(payload.app!=='TYANDA QUIT'||!incoming||!incoming.last||!Array.isArray(incoming.logs))throw new Error('Неверный формат резервной копии');const date=new Date(incoming.last);if(Number.isNaN(date.getTime())||date.getTime()>Date.now())throw new Error('Некорректная дата отказа');data={...defaults,...incoming,last:date.toISOString(),perDay:Math.min(80,Math.max(1,Number(incoming.perDay)||15)),perPack:Math.min(50,Math.max(1,Number(incoming.perPack)||20)),price:Math.max(0,Number(incoming.price)||0)};persist();$('last').value=localInput(data.last);$('perDay').value=data.perDay;$('perPack').value=data.perPack;$('price').value=data.price;render();alert('Резервная копия восстановлена.')}catch(err){alert('Не удалось импортировать файл: '+err.message)}finally{e.target.value=''}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['home','sos','journal'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
 $('intensity').oninput=()=> $('intensityValue').textContent=$('intensity').value;
 $('addLog').onclick=()=>{data.logs.push({trigger:$('trigger').value,level:$('intensity').value,date:new Date().toLocaleString('ru-RU')});persist();renderLogs()};
