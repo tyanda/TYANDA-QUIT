@@ -1,0 +1,134 @@
+import { loadData, saveData } from "./storage.js";
+import { renderTimer } from "./timer.js";
+import { renderProgress } from "./progress.js";
+import { renderJournal, initializeJournal } from "./journal.js";
+import { initializeBackup } from "./backup.js";
+import { initializeSos } from "./sos.js";
+
+let data = loadData();
+
+function persist() {
+    const saved = saveData(data);
+
+    if (!saved) {
+        window.alert("Не удалось сохранить данные. Проверь свободное место и настройки браузера.");
+    }
+
+    return saved;
+}
+
+function syncSettingsForm() {
+    const last = document.querySelector("#last");
+    const perDay = document.querySelector("#perDay");
+    const perPack = document.querySelector("#perPack");
+    const price = document.querySelector("#price");
+
+    if (last) {
+        const date = new Date(data.last);
+        last.value = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+            .toISOString()
+            .slice(0, 16);
+    }
+
+    if (perDay) perDay.value = data.perDay;
+    if (perPack) perPack.value = data.perPack;
+    if (price) price.value = data.price;
+}
+
+function render() {
+    const stats = renderTimer(data);
+    renderProgress(stats.elapsedMs);
+    renderJournal(data);
+}
+
+function initializeTabs() {
+    const buttons = document.querySelectorAll("[data-tab]");
+    const sections = ["home", "sos", "journal"];
+
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            const selectedTab = button.dataset.tab;
+
+            for (const tabButton of buttons) {
+                const isActive = tabButton === button;
+                tabButton.classList.toggle("active", isActive);
+                tabButton.setAttribute("aria-selected", String(isActive));
+            }
+
+            for (const sectionId of sections) {
+                const section = document.getElementById(sectionId);
+                section?.classList.toggle("hidden", sectionId !== selectedTab);
+            }
+        });
+    }
+}
+
+function initializeSettings() {
+    const saveButton = document.querySelector("#save");
+
+    saveButton?.addEventListener("click", () => {
+        const lastValue = document.querySelector("#last")?.value;
+        const date = new Date(lastValue);
+
+        if (!lastValue || !Number.isFinite(date.getTime())) {
+            window.alert("Укажи корректную дату и время последней сигареты.");
+            return;
+        }
+
+        if (date.getTime() > Date.now()) {
+            window.alert("Дата последней сигареты не может быть в будущем.");
+            return;
+        }
+
+        data.last = date.toISOString();
+        data.perDay = Math.min(80, Math.max(1, Math.round(Number(document.querySelector("#perDay")?.value) || 15)));
+        data.perPack = Math.min(50, Math.max(1, Math.round(Number(document.querySelector("#perPack")?.value) || 20)));
+        data.price = Math.min(10_000, Math.max(0, Number(document.querySelector("#price")?.value) || 0));
+
+        if (persist()) {
+            render();
+            window.alert("Настройки сохранены.");
+        }
+    });
+}
+
+function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(error => {
+            console.warn("TYANDA QUIT: service worker не зарегистрирован.", error);
+        });
+    });
+}
+
+function initializeApp() {
+    syncSettingsForm();
+    initializeTabs();
+    initializeSettings();
+
+    initializeJournal({
+        getData: () => data,
+        persist,
+        onChange: render
+    });
+
+    initializeBackup({
+        getData: () => data,
+        setData: restoredData => {
+            data = restoredData;
+        },
+        persist,
+        onRestore: () => {
+            syncSettingsForm();
+            render();
+        }
+    });
+
+    initializeSos();
+    render();
+    window.setInterval(render, 1000);
+    registerServiceWorker();
+}
+
+initializeApp();
