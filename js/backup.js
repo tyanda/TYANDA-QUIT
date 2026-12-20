@@ -1,10 +1,7 @@
 import { createBackupPayload, parseBackup } from "./storage.js";
 
 function downloadJson(payload) {
-    const blob = new Blob(
-        [JSON.stringify(payload, null, 2)],
-        { type: "application/json" }
-    );
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
@@ -13,7 +10,6 @@ function downloadJson(payload) {
     document.body.append(link);
     link.click();
     link.remove();
-
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -36,13 +32,17 @@ export function initializeBackup({ getData, setData, persist, onRestore }) {
             const text = await file.text();
             const restoredData = parseBackup(text);
 
-            if (!window.confirm("Импорт заменит текущие данные приложения. Продолжить?")) {
-                return;
+            if (!window.confirm("Импорт заменит текущие данные приложения. Продолжить?")) return;
+
+            const previousData = getData();
+            setData(restoredData);
+
+            if (!persist()) {
+                setData(previousData);
+                throw new Error("Не удалось сохранить копию в браузере. Текущие данные оставлены без изменений.");
             }
 
-            setData(restoredData);
-            persist();
-            onRestore(restoredData);
+            onRestore?.(restoredData);
             window.alert("Резервная копия успешно восстановлена.");
         } catch (error) {
             window.alert(`Не удалось восстановить копию: ${error.message}`);
