@@ -1,5 +1,73 @@
-const CACHE='tyanda-quit-v2';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match('./index.html'))))});
+const CACHE_NAME = "tyanda-quit-v3";
+
+const APP_SHELL = [
+    "./",
+    "./index.html",
+    "./manifest.webmanifest",
+    "./icon.svg",
+    "./css/tokens.css",
+    "./css/layout.css",
+    "./css/components.css",
+    "./js/app.js",
+    "./js/storage.js",
+    "./js/timer.js",
+    "./js/progress.js",
+    "./js/journal.js",
+    "./js/backup.js",
+    "./js/sos.js"
+];
+
+self.addEventListener("install", event => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => cache.addAll(APP_SHELL))
+            .then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener("activate", event => {
+    event.waitUntil(
+        caches.keys()
+            .then(keys => Promise.all(
+                keys
+                    .filter(key => key !== CACHE_NAME)
+                    .map(key => caches.delete(key))
+            ))
+            .then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener("fetch", event => {
+    const request = event.request;
+
+    if (request.method !== "GET") return;
+
+    const requestUrl = new URL(request.url);
+
+    if (requestUrl.origin !== self.location.origin) return;
+
+    event.respondWith(
+        caches.match(request).then(cachedResponse => {
+            if (cachedResponse) return cachedResponse;
+
+            return fetch(request)
+                .then(networkResponse => {
+                    if (networkResponse.ok) {
+                        const responseCopy = networkResponse.clone();
+                        caches.open(CACHE_NAME).then(cache => {
+                            cache.put(request, responseCopy);
+                        });
+                    }
+
+                    return networkResponse;
+                })
+                .catch(() => {
+                    if (request.mode === "navigate") {
+                        return caches.match("./index.html");
+                    }
+
+                    return Response.error();
+                });
+        })
+    );
+});
