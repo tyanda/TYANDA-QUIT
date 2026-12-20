@@ -9,11 +9,9 @@ let data = loadData();
 
 function persist() {
     const saved = saveData(data);
-
     if (!saved) {
         window.alert("Не удалось сохранить данные. Проверь свободное место и настройки браузера.");
     }
-
     return saved;
 }
 
@@ -29,16 +27,15 @@ function syncSettingsForm() {
             .toISOString()
             .slice(0, 16);
     }
-
     if (perDay) perDay.value = data.perDay;
     if (perPack) perPack.value = data.perPack;
     if (price) price.value = data.price;
 }
 
-function render() {
+function render({ includeJournal = false } = {}) {
     const stats = renderTimer(data);
     renderProgress(stats.elapsedMs);
-    renderJournal(data);
+    if (includeJournal) renderJournal(data);
 }
 
 function initializeTabs() {
@@ -48,25 +45,20 @@ function initializeTabs() {
     for (const button of buttons) {
         button.addEventListener("click", () => {
             const selectedTab = button.dataset.tab;
-
             for (const tabButton of buttons) {
                 const isActive = tabButton === button;
                 tabButton.classList.toggle("active", isActive);
                 tabButton.setAttribute("aria-selected", String(isActive));
             }
-
             for (const sectionId of sections) {
-                const section = document.getElementById(sectionId);
-                section?.classList.toggle("hidden", sectionId !== selectedTab);
+                document.getElementById(sectionId)?.classList.toggle("hidden", sectionId !== selectedTab);
             }
         });
     }
 }
 
 function initializeSettings() {
-    const saveButton = document.querySelector("#save");
-
-    saveButton?.addEventListener("click", () => {
+    document.querySelector("#save")?.addEventListener("click", () => {
         const lastValue = document.querySelector("#last")?.value;
         const date = new Date(lastValue);
 
@@ -74,7 +66,6 @@ function initializeSettings() {
             window.alert("Укажи корректную дату и время последней сигареты.");
             return;
         }
-
         if (date.getTime() > Date.now()) {
             window.alert("Дата последней сигареты не может быть в будущем.");
             return;
@@ -94,7 +85,6 @@ function initializeSettings() {
 
 function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
-
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(error => {
             console.warn("TYANDA QUIT: service worker не зарегистрирован.", error);
@@ -111,23 +101,21 @@ function initializeApp() {
     initializeJournal({
         getData: () => data,
         persist,
-        onChange: render
+        onChange: () => render()
     });
 
     initializeBackup({
         getData: () => data,
-        setData: restoredData => {
-            data = restoredData;
-        },
+        setData: restoredData => { data = restoredData; },
         persist,
         onRestore: () => {
             syncSettingsForm();
-            render();
+            render({ includeJournal: true });
         }
     });
 
     initializeSos();
-    render();
+    render({ includeJournal: true });
     window.setInterval(render, 1000);
     registerServiceWorker();
 }
