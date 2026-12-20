@@ -7,9 +7,9 @@ import { initializeSos } from "./sos.js";
 
 let data = loadData();
 
-function persist() {
+function persist({ notify = true } = {}) {
     const saved = saveData(data);
-    if (!saved) {
+    if (!saved && notify) {
         window.alert("Не удалось сохранить данные. Проверь свободное место и настройки браузера.");
     }
     return saved;
@@ -100,14 +100,14 @@ function initializeApp() {
 
     initializeJournal({
         getData: () => data,
-        persist,
+        persist: () => persist({ notify: false }),
         onChange: () => render()
     });
 
     initializeBackup({
         getData: () => data,
         setData: restoredData => { data = restoredData; },
-        persist,
+        persist: () => persist({ notify: false }),
         onRestore: () => {
             syncSettingsForm();
             render({ includeJournal: true });
