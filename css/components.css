@@ -10,20 +10,9 @@
 h1 { margin: 5px 0 12px; font-size: clamp(25px, 7vw, 30px); line-height: 1.08; letter-spacing: -.04em; }
 h2 { margin: 0 0 12px; font-size: 17px; }
 .page-heading { padding: 8px 2px 2px; }
-.card {
-    margin: 10px 0;
-    padding: 16px;
-    background: linear-gradient(145deg, rgba(20, 46, 49, .96), rgba(11, 27, 31, .96));
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-}
+.card { margin: 10px 0; padding: 16px; background: linear-gradient(145deg, rgba(20, 46, 49, .96), rgba(11, 27, 31, .96)); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .hero { position: relative; overflow: hidden; padding: 18px 16px; }
-.hero::before {
-    position: absolute; top: -120px; left: calc(50% - 115px);
-    width: 230px; height: 230px; border-radius: 50%;
-    background: #6be9ce12; filter: blur(30px); content: "";
-}
+.hero::before { position: absolute; top: -120px; left: calc(50% - 115px); width: 230px; height: 230px; border-radius: 50%; background: #6be9ce12; filter: blur(30px); content: ""; }
 .hero-top { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; }
 .sw { flex: 0 0 auto; font-size: 35px; filter: drop-shadow(0 0 18px #7af2d855); }
 .timer { margin: 5px 0 1px; font-size: clamp(30px, 8vw, 43px); font-weight: 750; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
@@ -39,10 +28,24 @@ label { color: var(--muted); font-size: 12px; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .section-heading h2 { margin-bottom: 8px; }
 .section-heading > span { font-size: 11px; }
-.milestones-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-.milestone { display: flex; flex-direction: column; gap: 2px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 10px; font-size: 11px; text-align: center; }
-.milestone .done { color: var(--mint); }
-.milestone .muted { color: var(--muted-dark); }
+.milestone-card { overflow: hidden; }
+.progress-summary { display: flex; align-items: center; gap: 14px; padding: 4px 0 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.progress-summary-ring { display: grid; place-items: center; flex: 0 0 104px; }
+.progress-ring { display: block; width: 100%; max-width: 88px; overflow: visible; }
+.progress-summary-ring .progress-ring { max-width: 104px; }
+.progress-ring-track { stroke: #294044; }
+.progress-ring-value { stroke: var(--mint); transition: stroke-dashoffset .45s ease; }
+.progress-ring-value.is-complete { stroke: #8af3dc; }
+.progress-ring-center { fill: var(--white); font-size: 17px; font-weight: 750; }
+.progress-summary-ring .progress-ring-center { font-size: 16px; }
+.progress-summary-details { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.progress-summary-details strong { font-size: 20px; }
+.progress-summary-details .muted { font-size: 12px; }
+.milestones-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.milestone { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 4px; padding: 5px 2px; border: 1px solid var(--line); border-radius: 13px; background: #07171955; text-align: center; }
+.milestone .progress-ring { max-width: 58px; }
+.milestone-label { color: var(--muted); font-size: 10px; line-height: 1.25; }
+.milestone:has(.is-complete) .milestone-label { color: var(--mint); }
 .recovery-card { padding: 13px 16px; }
 .recovery-card summary { color: var(--mint); font-size: 13px; font-weight: 700; cursor: pointer; }
 .recovery-stage { padding: 10px 0 0; }
@@ -59,24 +62,8 @@ label { color: var(--muted); font-size: 12px; }
 .breath span { color: var(--mint); font-size: 13px; }
 @keyframes breathe { 0%, 100% { transform: scale(.72); } 50% { transform: scale(1.08); } }
 footer { color: var(--muted-dark); font-size: 10px; }
-@media (max-width: 360px) { .milestones-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .milestone { padding: 7px 2px; font-size: 10px; } .hero-top { gap: 9px; } }
+@media (max-width: 360px) { .milestones-grid { gap: 8px 4px; } .milestone { padding: 5px 1px; } .milestone-label { font-size: 9px; } .hero-top { gap: 9px; } .progress-summary { gap: 9px; } .progress-summary-ring { flex-basis: 88px; } }
 button { min-height: 44px; }
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-[role="tabpanel"]:focus-visible {
-    outline: 2px solid var(--mint);
-    outline-offset: 3px;
-}
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [role="tabpanel"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .tabs button { min-height: 52px; }
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
