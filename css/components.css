@@ -60,3 +60,23 @@ label { color: var(--muted); font-size: 12px; }
 @keyframes breathe { 0%, 100% { transform: scale(.72); } 50% { transform: scale(1.08); } }
 footer { color: var(--muted-dark); font-size: 10px; }
 @media (max-width: 360px) { .milestones-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .milestone { padding: 7px 2px; font-size: 10px; } .hero-top { gap: 9px; } }
+button { min-height: 44px; }
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[role="tabpanel"]:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+}
+.tabs button { min-height: 52px; }
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
