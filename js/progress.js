@@ -81,5 +81,4 @@ export function renderRecoveryTimeline() {
 
 export function renderProgress(elapsedMs) {
     renderMilestones(elapsedMs);
-    renderRecoveryTimeline();
 }
