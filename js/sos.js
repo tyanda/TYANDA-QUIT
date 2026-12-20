@@ -4,6 +4,7 @@ const BREATH_PHASE_SECONDS = 4;
 export function initializeSos() {
     const startButton = document.querySelector("#startSos");
     const timer = document.querySelector("#sosTimer");
+    const breath = document.querySelector(".breath");
     const breathText = document.querySelector("#breathText");
     const groundButton = document.querySelector("#ground");
     const groundText = document.querySelector("#groundText");
@@ -24,12 +25,12 @@ export function initializeSos() {
             intervalId = null;
         }
 
+        breath?.classList.remove("active");
         if (startButton) {
             startButton.textContent = completed ? "Повторить упражнение" : "Начать 3 минуты";
         }
-
-        if (completed && breathText) {
-            breathText.textContent = "Готово";
+        if (breathText) {
+            breathText.textContent = completed ? "Готово" : "Медленный вдох";
         }
     }
 
@@ -41,6 +42,7 @@ export function initializeSos() {
 
         remaining = DURATION_SECONDS;
         let elapsed = 0;
+        breath?.classList.add("active");
         if (breathText) breathText.textContent = "Медленный вдох";
         if (startButton) startButton.textContent = "Остановить упражнение";
         renderTimer();
@@ -49,16 +51,13 @@ export function initializeSos() {
             remaining -= 1;
             elapsed += 1;
 
-            const phase = Math.floor(elapsed / BREATH_PHASE_SECONDS) % 2;
             if (breathText) {
+                const phase = Math.floor(elapsed / BREATH_PHASE_SECONDS) % 2;
                 breathText.textContent = phase === 0 ? "Медленный вдох" : "Медленный выдох";
             }
 
             renderTimer();
-
-            if (remaining <= 0) {
-                stopExercise(true);
-            }
+            if (remaining <= 0) stopExercise(true);
         }, 1000);
     });
 
@@ -69,4 +68,6 @@ export function initializeSos() {
                 "3, которые слышишь; 2 запаха; 1 вкус.";
         }
     });
+
+    renderTimer();
 }
