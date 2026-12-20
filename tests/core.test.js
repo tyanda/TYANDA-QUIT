@@ -2,16 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateStats, formatDuration } from "../js/timer.js";
 import { createBackupPayload, normalizeData, parseBackup } from "../js/storage.js";
+import { getMilestoneProgress } from "../js/progress.js";
 
 test("timer calculates elapsed time, avoided cigarettes and savings", () => {
     const now = Date.parse("2026-12-21T12:00:00.000Z");
-    const data = {
-        last: "2026-12-20T12:00:00.000Z",
-        perDay: 20,
-        perPack: 20,
-        price: 10
-    };
-    const stats = calculateStats(data, now);
+    const stats = calculateStats({ last: "2026-12-20T12:00:00.000Z", perDay: 20, perPack: 20, price: 10 }, now);
     assert.equal(stats.elapsedDays, 1);
     assert.equal(stats.cigarettesAvoided, 20);
     assert.equal(stats.moneySaved, 10);
@@ -22,17 +17,28 @@ test("duration formatter handles days and clock values", () => {
     assert.equal(formatDuration(59), "0д 00:00:59");
 });
 
+test("milestone progress points to the next goal and calculates remaining time", () => {
+    const progress = getMilestoneProgress(720);
+    assert.equal(progress.next.label, "20 минут");
+    assert.equal(progress.percent, 60);
+    assert.equal(progress.remainingSeconds, 480);
+    assert.equal(progress.completedCount, 0);
+});
+
+test("milestone progress marks completed milestones and handles the final goal", () => {
+    const afterDay = getMilestoneProgress(86400);
+    assert.equal(afterDay.completedCount, 1);
+    assert.equal(afterDay.next.label, "3 дня");
+    assert.equal(afterDay.percent, 0);
+    const afterYear = getMilestoneProgress(31536000);
+    assert.equal(afterYear.percent, 100);
+    assert.equal(afterYear.next, null);
+    assert.equal(afterYear.completedCount, 7);
+});
+
 test("normalization bounds settings and limits journal size", () => {
-    const logs = Array.from({ length: 510 }, (_, index) => ({
-        trigger: `T${index}`, level: 12, date: "date"
-    }));
-    const normalized = normalizeData({
-        last: "2026-12-20T00:00:00.000Z",
-        perDay: 999,
-        perPack: -2,
-        price: -5,
-        logs
-    });
+    const logs = Array.from({ length: 510 }, (_, index) => ({ trigger: "T" + index, level: 12, date: "date" }));
+    const normalized = normalizeData({ last: "2026-12-20T00:00:00.000Z", perDay: 999, perPack: -2, price: -5, logs });
     assert.equal(normalized.perDay, 80);
     assert.equal(normalized.perPack, 1);
     assert.equal(normalized.price, 0);
@@ -42,36 +48,15 @@ test("normalization bounds settings and limits journal size", () => {
 });
 
 test("backup round-trips normalized application data", () => {
-    const source = {
-        last: "2026-12-20T00:00:00.000Z",
-        perDay: 12,
-        perPack: 20,
-        price: 9.5,
-        logs: [{ trigger: "Stress", level: 7, date: "20.12.2026" }]
-    };
-    const payload = createBackupPayload(source);
-    const restored = parseBackup(JSON.stringify(payload));
-    assert.deepEqual(restored, normalizeData(source));
+    const source = { last: "2026-12-20T00:00:00.000Z", perDay: 12, perPack: 20, price: 9.5, logs: [{ trigger: "Stress", level: 7, date: "20.12.2026" }] };
+    assert.deepEqual(parseBackup(JSON.stringify(createBackupPayload(source))), normalizeData(source));
 });
 
 test("backup rejects an unknown application or version", () => {
-    assert.throws(
-        () => parseBackup(JSON.stringify({ app: "Other", version: 1, data: {} })),
-        /не является резервной копией/
-    );
+    assert.throws(() => parseBackup(JSON.stringify({ app: "Other", version: 1, data: {} })), /не является резервной копией/);
 });
 
 test("backup rejects a future quit date", () => {
-    const payload = {
-        app: "TYANDA QUIT",
-        version: 1,
-        data: {
-            last: "2999-01-01T00:00:00.000Z",
-            perDay: 15,
-            perPack: 20,
-            price: 10,
-            logs: []
-        }
-    };
+    const payload = { app: "TYANDA QUIT", version: 1, data: { last: "2999-01-01T00:00:00.000Z", perDay: 15, perPack: 20, price: 10, logs: [] } };
     assert.throws(() => parseBackup(JSON.stringify(payload)), /некорректная дата отказа/);
 });
