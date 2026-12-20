@@ -65,11 +65,7 @@ h2 {
 .card {
     margin: 12px 0;
     padding: 20px;
-    background: linear-gradient(
-        145deg,
-        rgba(20, 46, 49, .96),
-        rgba(11, 27, 31, .96)
-    );
+    background: linear-gradient(145deg, rgba(20, 46, 49, .96), rgba(11, 27, 31, .96));
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
@@ -226,11 +222,11 @@ label {
     margin: 20px auto;
     border: 1px solid #75d9c577;
     border-radius: 50%;
-    background: radial-gradient(
-        circle,
-        #8af3dc55,
-        #8af3dc08 68%
-    );
+    background: radial-gradient(circle, #8af3dc55, #8af3dc08 68%);
+    animation: none;
+}
+
+.breath.active {
     animation: breathe 8s ease-in-out infinite;
 }
 
@@ -240,13 +236,8 @@ label {
 }
 
 @keyframes breathe {
-    0%, 100% {
-        transform: scale(.72);
-    }
-
-    50% {
-        transform: scale(1.08);
-    }
+    0%, 100% { transform: scale(.72); }
+    50% { transform: scale(1.08); }
 }
 
 footer {
