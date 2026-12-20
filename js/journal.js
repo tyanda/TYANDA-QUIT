@@ -41,17 +41,16 @@ export function initializeJournal({ getData, persist, onChange }) {
 
     addButton?.addEventListener("click", () => {
         const data = getData();
+        const previousLogs = data.logs;
         const entry = {
             trigger: trigger?.value || "Другое",
             level: Math.min(10, Math.max(1, Number(intensity?.value) || 5)),
             date: new Date().toLocaleString("ru-RU")
         };
 
-        data.logs.push(entry);
-        data.logs = data.logs.slice(-500);
-
+        data.logs = [...previousLogs, entry].slice(-500);
         if (!persist()) {
-            data.logs.pop();
+            data.logs = previousLogs;
             window.alert("Не удалось сохранить запись. Проверь настройки хранения браузера.");
             return;
         }
