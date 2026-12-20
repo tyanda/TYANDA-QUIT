@@ -23,11 +23,9 @@ export function renderJournal(data) {
     }
 
     const fragment = document.createDocumentFragment();
-
     for (const entry of [...data.logs].reverse()) {
         fragment.append(createLogRow(entry));
     }
-
     container.replaceChildren(fragment);
 }
 
@@ -43,16 +41,21 @@ export function initializeJournal({ getData, persist, onChange }) {
 
     addButton?.addEventListener("click", () => {
         const data = getData();
-        const level = Math.min(10, Math.max(1, Number(intensity?.value) || 5));
-
-        data.logs.push({
+        const entry = {
             trigger: trigger?.value || "Другое",
-            level,
+            level: Math.min(10, Math.max(1, Number(intensity?.value) || 5)),
             date: new Date().toLocaleString("ru-RU")
-        });
+        };
 
+        data.logs.push(entry);
         data.logs = data.logs.slice(-500);
-        persist();
+
+        if (!persist()) {
+            data.logs.pop();
+            window.alert("Не удалось сохранить запись. Проверь настройки хранения браузера.");
+            return;
+        }
+
         renderJournal(data);
         onChange?.(data);
     });
