@@ -73,5 +73,5 @@ test("backup rejects a future quit date", () => {
             logs: []
         }
     };
-    assert.throws(() => parseBackup(JSON.stringify(payload)), /некорректную дату/);
+    assert.throws(() => parseBackup(JSON.stringify(payload)), /некорректная дата отказа/);
 });
