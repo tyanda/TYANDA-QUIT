@@ -45,7 +45,13 @@ export function normalizeData(raw = {}) {
 export function loadData() {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        return normalizeData(stored ? JSON.parse(stored) : DEFAULT_DATA);
+        if (stored) return normalizeData(JSON.parse(stored));
+
+        // First launch: persist the initial timestamp so reopening the app
+        // does not restart the quit timer.
+        const initialData = normalizeData(DEFAULT_DATA);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+        return initialData;
     } catch (error) {
         console.warn("TYANDA QUIT: не удалось прочитать локальные данные.", error);
         return normalizeData(DEFAULT_DATA);
