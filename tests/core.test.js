@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateStats, formatDuration } from "../js/timer.js";
-import { createBackupPayload, normalizeData, parseBackup } from "../js/storage.js";
+import { createBackupPayload, normalizeData, parseBackup, loadData, STORAGE_KEY } from "../js/storage.js";
 import { getMilestoneProgress } from "../js/progress.js";
 
 test("timer calculates elapsed time, avoided cigarettes and savings", () => {
@@ -34,6 +34,30 @@ test("milestone progress marks completed milestones and handles the final goal",
     assert.equal(afterYear.percent, 100);
     assert.equal(afterYear.next, null);
     assert.equal(afterYear.completedCount, 7);
+});
+
+test("first launch persists the initial quit timestamp for the next session", () => {
+    const values = new Map();
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: {
+            getItem: key => values.has(key) ? values.get(key) : null,
+            setItem: (key, value) => values.set(key, value)
+        }
+    });
+
+    try {
+        const first = loadData();
+        const stored = JSON.parse(values.get(STORAGE_KEY));
+        assert.equal(stored.last, first.last);
+
+        const second = loadData();
+        assert.equal(second.last, first.last);
+    } finally {
+        if (original) Object.defineProperty(globalThis, "localStorage", original);
+        else delete globalThis.localStorage;
+    }
 });
 
 test("normalization bounds settings and limits journal size", () => {
