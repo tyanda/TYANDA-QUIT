@@ -1,4 +1,5 @@
-const CACHE_NAME = "tyanda-quit-v6";
+const CACHE_NAME = "tyanda-quit-v7";
+const CACHE_PREFIX = "tyanda-quit-";
 
 const APP_SHELL = [
     "./",
@@ -30,7 +31,7 @@ self.addEventListener("activate", event => {
         caches.keys()
             .then(keys => Promise.all(
                 keys
-                    .filter(key => key.startsWith("tyanda-quit-") && key !== CACHE_NAME)
+                    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
                     .map(key => caches.delete(key))
             ))
             .then(() => self.clients.claim())
@@ -39,28 +40,28 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
     const request = event.request;
-
     if (request.method !== "GET") return;
 
     const requestUrl = new URL(request.url);
     if (requestUrl.origin !== self.location.origin) return;
 
-    event.respondWith(
-        caches.match(request).then(cachedResponse => {
-            if (cachedResponse) return cachedResponse;
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedResponse = await cache.match(request);
+        if (cachedResponse) return cachedResponse;
 
-            return fetch(request)
-                .then(networkResponse => {
-                    if (networkResponse.ok) {
-                        const responseCopy = networkResponse.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(request, responseCopy));
-                    }
-                    return networkResponse;
-                })
-                .catch(() => {
-                    if (request.mode === "navigate") return caches.match("./index.html");
-                    return Response.error();
-                });
-        })
-    );
+        try {
+            const networkResponse = await fetch(request);
+            if (networkResponse.ok) {
+                // Keep the cache write alive for the lifetime of this fetch event.
+                event.waitUntil(cache.put(request, networkResponse.clone()));
+            }
+            return networkResponse;
+        } catch {
+            if (request.mode === "navigate") {
+                return (await cache.match("./index.html")) || Response.error();
+            }
+            return Response.error();
+        }
+    })());
 });
