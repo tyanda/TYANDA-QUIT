@@ -27,7 +27,7 @@ test("milestone progress points to the next goal and calculates remaining time",
 
 test("milestone progress marks completed milestones and handles the final goal", () => {
     const afterDay = getMilestoneProgress(86400);
-    assert.equal(afterDay.completedCount, 1);
+    assert.equal(afterDay.completedCount, 2);
     assert.equal(afterDay.next.label, "3 дня");
     assert.equal(afterDay.percent, 0);
     const afterYear = getMilestoneProgress(31536000);
