@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateStats, formatDuration } from "../js/timer.js";
-import { createBackupPayload, normalizeData, parseBackup, loadData, STORAGE_KEY } from "../js/storage.js";
+import { createBackupPayload, normalizeData, parseBackup, loadData, saveData, isStorageAvailable, STORAGE_KEY } from "../js/storage.js";
 import { getMilestoneProgress } from "../js/progress.js";
 
 test("timer calculates elapsed time, avoided cigarettes and savings", () => {
