@@ -109,3 +109,39 @@ test("backup rejects a future quit date", () => {
     const payload = { app: "TYANDA QUIT", version: 1, data: { last: "2999-01-01T00:00:00.000Z", perDay: 15, perPack: 20, price: 10, logs: [] } };
     assert.throws(() => parseBackup(JSON.stringify(payload)), /некорректная дата отказа/);
 });
+
+
+test("corrupted stored data is preserved and never replaced with a fresh quit timestamp", () => {
+    const corrupt = "{broken-json";
+    const values = new Map([[STORAGE_KEY, corrupt]]);
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    const originalError = console.error;
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: {
+            getItem: key => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, value)
+        }
+    });
+    console.error = () => {};
+
+    try {
+        const data = loadData();
+        assert.equal(values.get(STORAGE_KEY), corrupt);
+        assert.equal(isStorageAvailable(), false);
+        assert.ok(Number.isFinite(new Date(data.last).getTime()));
+    } finally {
+        console.error = originalError;
+        if (original) Object.defineProperty(globalThis, "localStorage", original);
+        else delete globalThis.localStorage;
+    }
+});
+
+test("backup rejects malformed settings instead of silently replacing them with defaults", () => {
+    const payload = {
+        app: "TYANDA QUIT",
+        version: 1,
+        data: { last: "2026-12-20T00:00:00.000Z", perDay: "bad", perPack: 20, price: 10, logs: [] }
+    };
+    assert.throws(() => parseBackup(JSON.stringify(payload)), /некорректные данные/);
+});
