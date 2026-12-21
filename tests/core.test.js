@@ -54,7 +54,32 @@ test("first launch persists the initial quit timestamp for the next session", ()
 
         const second = loadData();
         assert.equal(second.last, first.last);
+        assert.equal(isStorageAvailable(), true);
     } finally {
+        if (original) Object.defineProperty(globalThis, "localStorage", original);
+        else delete globalThis.localStorage;
+    }
+});
+
+test("storage failure is reported instead of silently claiming data was saved", () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    const originalError = console.error;
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: {
+            getItem: () => null,
+            setItem: () => { throw new Error("storage blocked"); }
+        }
+    });
+    console.error = () => {};
+
+    try {
+        assert.equal(saveData({ last: "2026-12-20T00:00:00.000Z" }), false);
+        assert.equal(isStorageAvailable(), false);
+        loadData();
+        assert.equal(isStorageAvailable(), false);
+    } finally {
+        console.error = originalError;
         if (original) Object.defineProperty(globalThis, "localStorage", original);
         else delete globalThis.localStorage;
     }
