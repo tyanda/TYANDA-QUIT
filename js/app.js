@@ -7,8 +7,14 @@ import { initializeSos } from "./sos.js";
 
 let data = loadData();
 
+function updateStorageWarning(saved) {
+    const warning = document.querySelector("#storageWarning");
+    if (warning) warning.hidden = saved;
+}
+
 function persist({ notify = true } = {}) {
     const saved = saveData(data);
+    updateStorageWarning(saved);
     if (!saved && notify) {
         window.alert("Не удалось сохранить данные. Проверь свободное место и настройки браузера.");
     }
@@ -139,10 +145,12 @@ function initializeApp() {
 
     initializeSos();
     render({ includeJournal: true });
+    updateStorageWarning(isStorageAvailable());
     if (!isStorageAvailable()) {
         const warning = document.querySelector("#storageWarning");
-        if (warning) warning.hidden = false;
-        else window.alert("Внимание: Safari не разрешил сохранить данные. Отсчёт может сброситься после закрытия приложения. Экспортируй резервную копию и проверь настройки сайта.");
+        if (!warning) {
+            window.alert("Внимание: Safari не разрешил сохранить данные. Отсчёт может сброситься после закрытия приложения. Экспортируй резервную копию и проверь настройки сайта.");
+        }
     }
     window.setInterval(render, 1000);
     registerServiceWorker();
