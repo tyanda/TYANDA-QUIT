@@ -1,4 +1,4 @@
-const CACHE_NAME = "tyanda-quit-v5";
+const CACHE_NAME = "tyanda-quit-v6";
 
 const APP_SHELL = [
     "./",
@@ -43,7 +43,6 @@ self.addEventListener("fetch", event => {
     if (request.method !== "GET") return;
 
     const requestUrl = new URL(request.url);
-
     if (requestUrl.origin !== self.location.origin) return;
 
     event.respondWith(
@@ -54,18 +53,12 @@ self.addEventListener("fetch", event => {
                 .then(networkResponse => {
                     if (networkResponse.ok) {
                         const responseCopy = networkResponse.clone();
-                        caches.open(CACHE_NAME).then(cache => {
-                            cache.put(request, responseCopy);
-                        });
+                        caches.open(CACHE_NAME).then(cache => cache.put(request, responseCopy));
                     }
-
                     return networkResponse;
                 })
                 .catch(() => {
-                    if (request.mode === "navigate") {
-                        return caches.match("./index.html");
-                    }
-
+                    if (request.mode === "navigate") return caches.match("./index.html");
                     return Response.error();
                 });
         })
