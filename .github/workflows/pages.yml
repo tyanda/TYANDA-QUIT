@@ -1,8 +1,10 @@
-name: Deploy TYANDA QUIT to GitHub Pages
+name: Deploy TYANDA QUIT with isolated preview
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+      - refactor/modular-architecture
   workflow_dispatch:
 
 permissions:
@@ -21,16 +23,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout published main site
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Checkout development branch into preview folder
+        uses: actions/checkout@v4
+        with:
+          ref: refactor/modular-architecture
+          path: site/preview
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload combined site and preview
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
       - name: Deploy
         id: deployment
