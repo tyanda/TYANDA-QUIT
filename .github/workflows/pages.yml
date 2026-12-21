@@ -29,11 +29,17 @@ jobs:
           ref: main
           path: site
 
-      - name: Checkout development branch into preview folder
+      - name: Checkout development branch separately
         uses: actions/checkout@v4
         with:
           ref: refactor/modular-architecture
-          path: site/preview
+          path: preview-source
+
+      - name: Assemble isolated preview
+        run: |
+          mkdir -p site/preview
+          cp -R preview-source/. site/preview/
+          rm -rf site/preview/.git
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
