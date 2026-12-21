@@ -1,5 +1,7 @@
 import { createBackupPayload, parseBackup } from "./storage.js";
 
+const MAX_BACKUP_BYTES = 1024 * 1024;
+
 function downloadJson(payload) {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -29,6 +31,9 @@ export function initializeBackup({ getData, setData, persist, onRestore }) {
         if (!file) return;
 
         try {
+            if (file.size > MAX_BACKUP_BYTES) {
+                throw new Error("Размер резервной копии превышает допустимый лимит 1 МБ.");
+            }
             const text = await file.text();
             const restoredData = parseBackup(text);
 
