@@ -1,4 +1,4 @@
-const CACHE_NAME = "tyanda-quit-v4";
+const CACHE_NAME = "tyanda-quit-v5";
 
 const APP_SHELL = [
     "./",
