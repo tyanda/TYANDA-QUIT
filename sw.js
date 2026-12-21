@@ -1,4 +1,4 @@
-const CACHE_NAME = "tyanda-quit-v7";
+const CACHE_NAME = "tyanda-quit-v8";
 const CACHE_PREFIX = "tyanda-quit-";
 
 const APP_SHELL = [
@@ -45,23 +45,38 @@ self.addEventListener("fetch", event => {
     const requestUrl = new URL(request.url);
     if (requestUrl.origin !== self.location.origin) return;
 
-    event.respondWith((async () => {
+    const responsePromise = (async () => {
         const cache = await caches.open(CACHE_NAME);
         const cachedResponse = await cache.match(request);
-        if (cachedResponse) return cachedResponse;
+        if (cachedResponse) return { response: cachedResponse, cacheResponse: false };
 
         try {
             const networkResponse = await fetch(request);
-            if (networkResponse.ok) {
-                // Keep the cache write alive for the lifetime of this fetch event.
-                event.waitUntil(cache.put(request, networkResponse.clone()));
-            }
-            return networkResponse;
+            return {
+                response: networkResponse,
+                cacheResponse: networkResponse.ok
+            };
         } catch {
             if (request.mode === "navigate") {
-                return (await cache.match("./index.html")) || Response.error();
+                return {
+                    response: (await cache.match("./index.html")) || Response.error(),
+                    cacheResponse: false
+                };
             }
-            return Response.error();
+            return { response: Response.error(), cacheResponse: false };
         }
-    })());
+    })();
+
+    event.respondWith(responsePromise.then(result => result.response));
+
+    // Register lifetime work synchronously during the fetch event dispatch.
+    event.waitUntil(
+        responsePromise.then(async result => {
+            if (!result.cacheResponse) return;
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, result.response.clone());
+        }).catch(error => {
+            console.warn("TYANDA QUIT: не удалось обновить offline-кэш.", error);
+        })
+    );
 });
