@@ -119,8 +119,10 @@ export function parseBackup(text) {
         throw new Error("Файл не является резервной копией TYANDA QUIT версии 1.");
     }
     const source = payload.data;
-    if (!isValidDate(source.last) ||
-        !Number.isFinite(Number(source.perDay)) || Number(source.perDay) < 1 ||
+    if (!isValidDate(source.last)) {
+        throw new Error("В резервной копии указана некорректная дата отказа.");
+    }
+    if (!Number.isFinite(Number(source.perDay)) || Number(source.perDay) < 1 ||
         !Number.isFinite(Number(source.perPack)) || Number(source.perPack) < 1 ||
         !Number.isFinite(Number(source.price)) || Number(source.price) < 0 ||
         (source.logs !== undefined && !Array.isArray(source.logs))) {
