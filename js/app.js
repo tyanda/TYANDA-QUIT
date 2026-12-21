@@ -1,4 +1,4 @@
-import { loadData, saveData } from "./storage.js";
+import { loadData, saveData, isStorageAvailable } from "./storage.js";
 import { renderTimer } from "./timer.js";
 import { renderProgress, renderRecoveryTimeline } from "./progress.js";
 import { renderJournal, initializeJournal } from "./journal.js";
@@ -139,6 +139,11 @@ function initializeApp() {
 
     initializeSos();
     render({ includeJournal: true });
+    if (!isStorageAvailable()) {
+        const warning = document.querySelector("#storageWarning");
+        if (warning) warning.hidden = false;
+        else window.alert("Внимание: Safari не разрешил сохранить данные. Отсчёт может сброситься после закрытия приложения. Экспортируй резервную копию и проверь настройки сайта.");
+    }
     window.setInterval(render, 1000);
     registerServiceWorker();
 }
